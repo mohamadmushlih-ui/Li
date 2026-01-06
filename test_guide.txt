@@ -1,0 +1,39 @@
+TCP GBN协议测试指南
+===================
+
+快速测试步骤：
+1. 修改TCP_Sender.java第97行的eFlag值
+2. 编译：javac -encoding UTF-8 -cp "lib\TCP_TestSys_Linux.jar" -d target\classes src\com\ouc\tcp\test\*.java
+3. 运行：java -cp "target\classes;lib\TCP_TestSys_Linux.jar" com.ouc.tcp.test.TestRun
+4. 按回车开始传输，等待完成
+5. 检查Log.txt和控制台输出
+
+测试阶段：
+
+阶段1：校验和测试 (eFlag=1)
+修改：tcpH.setTh_eflag((byte)1);
+预期：控制台显示"Checksum error, discarding packet"
+
+阶段2：丢包测试 (eFlag=2)
+修改：tcpH.setTh_eflag((byte)2);
+预期：3秒后显示"Timeout! Retransmitting unacked packets"
+
+阶段3：延迟测试 (eFlag=4)
+修改：tcpH.setTh_eflag((byte)4);
+预期：传输成功但有延迟
+
+阶段4：全难度测试 (eFlag=7)
+修改：tcpH.setTh_eflag((byte)7);
+预期：显示窗口滑动"Window moved, new base: X"
+
+优化后的性能：
+- 发送间隔：1ms (原来10ms)
+- 窗口等待：1ms (原来10ms)
+- 超时时间：3秒
+
+检查点：
+✅ 校验和正确计算
+✅ 3秒超时重传
+✅ 窗口大小N=8
+✅ 累积确认
+✅ GBN重传整个窗口
